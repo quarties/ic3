@@ -50,7 +50,7 @@ IC3 nie wysyła tego zapytania. Czyta odpowiedzi, które pobiera strona.
 
 ### Bilet w obie strony
 
-Formularz „Tam i z powrotem" dodaje do adresu strony parametry powrotu z przedrostkiem `back`. Wylot zostaje w parametrach bez przedrostka:
+Formularz „Tam i z powrotem” dodaje do adresu strony parametry powrotu z przedrostkiem `back`. Wylot zostaje w parametrach bez przedrostka:
 
 ```
 /wyszukiwanie?dwyj=2026-12-17&swyj=41&sprzy=248&time=19%3A14&przy=0&sprzez=&ticket100=1010&ticket50=&polbez=0
@@ -66,7 +66,7 @@ Strona wysyła wtedy dwa równoległe zapytania `wyszukajPolaczenia` w tym samym
 
 Formularz ma osobne pola stacji powrotu. Strona wstawia tam stacje wylotu w odwrotnej kolejności, ale użytkownik może je zmienić.
 
-Wyniki są w dwóch listach `ul` jedna pod drugą. Pierwsza to wylot, druga to powrót (nagłówek „Połączenie z powrotem"). Każda lista ma własny dzień. IC3 dopasowuje karty pierwszej listy do daty `dwyj`, a karty drugiej listy do daty `backdwyj` (`src/ui/cards.ts`). Gdy na stronie jest tylko jedna lista (druga nie ma wyników), IC3 sprawdza obie daty. Pokazuje wynik tylko wtedy, gdy pasuje dokładnie jedno połączenie.
+Wyniki są w dwóch listach `ul` jedna pod drugą. Pierwsza to wylot, druga to powrót (nagłówek „Połączenie z powrotem”). Każda lista ma własny dzień. IC3 dopasowuje karty pierwszej listy do daty `dwyj`, a karty drugiej listy do daty `backdwyj` (`src/ui/cards.ts`). Gdy na stronie jest tylko jedna lista (druga nie ma wyników), IC3 sprawdza obie daty. Pokazuje wynik tylko wtedy, gdy pasuje dokładnie jedno połączenie.
 
 Strzałki dnia nad listą powrotną zmieniają `backdwyj` w adresie. `dwyj` zostaje bez zmian (sprawdzone 17.12.2026: 19.12 → 20.12). IC3 czyta oba parametry przy każdym skanie kart, więc po zmianie dnia karty dostają dane nowego dnia.
 

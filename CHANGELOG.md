@@ -10,7 +10,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 
 ### Naprawione
 
-- Bilet w obie strony: lista „Połączenie z powrotem" nie pokazywała miejsc. IC3 szukał połączeń powrotu z datą wylotu (`dwyj`) zamiast z datą powrotu (`backdwyj`).
+- Bilet w obie strony: lista „Połączenie z powrotem” nie pokazywała miejsc. IC3 szukał połączeń powrotu z datą wylotu (`dwyj`) zamiast z datą powrotu (`backdwyj`).
 
 ### Projekt
 
