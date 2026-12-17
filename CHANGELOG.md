@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-17
+
 ### Dodane
 
 - Podpowiedź przy plakietce pokazuje podział zwykłych miejsc: przy oknie, od korytarza, w środku oraz w wagonach przedziałowych, bezprzedziałowych i mieszanych ([#4](https://github.com/quarties/ic3/issues/4)). Bez nowych zapytań: dane są w mapach wagonów, które IC3 już pobiera.
