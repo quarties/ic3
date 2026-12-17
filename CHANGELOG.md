@@ -4,6 +4,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-17
+
+### Dodane
+
+- Podpowiedź przy plakietce pokazuje podział zwykłych miejsc: przy oknie, od korytarza, w środku oraz w wagonach przedziałowych, bezprzedziałowych i mieszanych ([#4](https://github.com/quarties/ic3/issues/4)). Bez nowych zapytań: dane są w mapach wagonów, które IC3 już pobiera.
+
+### Naprawione
+
+- Bilet w obie strony: lista „Połączenie z powrotem” nie pokazywała miejsc. IC3 szukał połączeń powrotu z datą wylotu (`dwyj`) zamiast z datą powrotu (`backdwyj`).
+
+### Projekt
+
+- `docs/smoke-test.md`: lista kontrolna do ręcznego sprawdzenia przed wydaniem (5 scenariuszy na żywej stronie).
+- Domyślna wersja aplikacji w nagłówku to `1.6.30`. Strona wysyła własną wersję, a IC3 ją czyta.
+
 ## [1.0.1] - 2026-11-22
 
 ### Naprawione

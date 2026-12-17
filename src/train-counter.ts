@@ -1,7 +1,7 @@
 import type { SeatMapApi } from './api';
 import { CancelledError, NotFoundError } from './errors';
 import type { Gate } from './gate';
-import { addCounts, countWagonSvg, emptyCounts } from './seats';
+import { addCounts, countWagonSvg, emptyCounts, wagonLayout } from './seats';
 import type { StationLookup } from './stations';
 import type { SeatCounts, Train } from './types';
 
@@ -47,7 +47,8 @@ export async function countTrain(train: Train, deps: CountDeps): Promise<SeatCou
     const schema = composition.wagonySchemat?.[wagon];
     if (!schema) continue;
     try {
-      addCounts(total, countWagonSvg(await send(() => api.wagonSvg(train, wagon, schema, from, to)), parser));
+      const svg = await send(() => api.wagonSvg(train, wagon, schema, from, to));
+      addCounts(total, countWagonSvg(svg, parser, wagonLayout(schema)));
     } catch (e) {
       if (!(e instanceof NotFoundError)) throw e;
     }

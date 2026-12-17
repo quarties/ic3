@@ -414,3 +414,85 @@ describe('refresh (seat-service forgot a train)', () => {
     }
   });
 });
+
+describe('round trip: two lists, each with its own date', () => {
+  const OUT_DATE = '2026-11-15';
+  const BACK_DATE = '2026-11-18';
+  /** The return list of the card fixture: another train, other times, 18.11. */
+  const RETURN_CARD_HTML = CARD_HTML.replace('20:01', '17:00').replace('22:50', '19:50').replace('3604 Grottger', '3605 Matejko');
+  const matejko = connection(
+    train({
+      nrPociagu: 3605,
+      dataWyjazdu: `${BACK_DATE} 17:00:00`,
+      dataPrzyjazdu: `${BACK_DATE} 19:50:00`,
+      stacjaWyjazdu: 248,
+      stacjaPrzyjazdu: 85,
+    }),
+  );
+  const leg = result({ free: 5 });
+
+  function setupRoundTrip(html: string, searches: unknown[], returnDate: string | null = BACK_DATE) {
+    document.body.innerHTML = html;
+    const connections = createConnectionStore();
+    for (const polaczenia of searches) connections.remember({ polaczenia });
+    const service: SeatService = {
+      train: mock(),
+      connection: mock(async () => ({ legs: [leg], total: leg })),
+      forget: mock(() => false),
+      retryIn: mock(() => 60_000),
+    };
+    const controller = createCardController({
+      doc: document,
+      connections,
+      seats: service,
+      searchDate: () => OUT_DATE,
+      returnDate: () => returnDate,
+      setTimer: fakeTimers().setTimer,
+    });
+    const asked = () => (service.connection as ReturnType<typeof mock>).mock.calls.map((call) => call[0]);
+    const badges = () => [...document.querySelectorAll<HTMLElement>('.ic3')];
+    return { controller, asked, badges };
+  }
+
+  test('both lists get badges: the first list uses "dwyj", the second list uses "backdwyj"', async () => {
+    const { controller, asked, badges } = setupRoundTrip(CARD_HTML + RETURN_CARD_HTML, [[grottger], [matejko]]);
+    await controller.processAll();
+    expect(asked()).toEqual([grottger, matejko]);
+    expect(badges()).toHaveLength(4);
+  });
+
+  test('the same train at the same times on both days: each list gets the connection of its own day', async () => {
+    // The return goes the same way as the outbound (the user changed the stations of the return).
+    const sameTrain = (date: string) =>
+      connection(train({ nrPociagu: 3604, dataWyjazdu: `${date} 20:01:00`, dataPrzyjazdu: `${date} 22:50:00` }));
+    const out = sameTrain(OUT_DATE);
+    const back = sameTrain(BACK_DATE);
+    const { controller, asked } = setupRoundTrip(CARD_HTML + CARD_HTML, [[out], [back]]);
+    await controller.processAll();
+    expect(asked()).toHaveLength(2);
+    expect(asked()[0]).toBe(out);
+    expect(asked()[1]).toBe(back);
+  });
+
+  test('only one list on the page (no results for the other): the date of the card is unknown, IC3 tries both', async () => {
+    const { controller, asked, badges } = setupRoundTrip(RETURN_CARD_HTML, [[grottger], [matejko]]);
+    await controller.processAll();
+    expect(asked()).toEqual([matejko]);
+    expect(badges()).toHaveLength(2);
+  });
+
+  test('only one list on the page and the card fits both days: IC3 shows nothing, not data of a wrong day', async () => {
+    const sameTrain = (date: string) =>
+      connection(train({ nrPociagu: 3604, dataWyjazdu: `${date} 20:01:00`, dataPrzyjazdu: `${date} 22:50:00` }));
+    const { controller, asked, badges } = setupRoundTrip(CARD_HTML, [[sameTrain(OUT_DATE)], [sameTrain(BACK_DATE)]]);
+    await controller.processAll();
+    expect(asked()).toEqual([]);
+    expect(badges()).toHaveLength(0);
+  });
+
+  test('a one-way search (no "backdwyj"): the date of the page decides, as before', async () => {
+    const { controller, asked } = setupRoundTrip(CARD_HTML + RETURN_CARD_HTML, [[grottger], [matejko]], null);
+    await controller.processAll();
+    expect(asked()).toEqual([grottger]);
+  });
+});

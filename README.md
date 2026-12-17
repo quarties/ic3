@@ -24,9 +24,11 @@ Wtyczka do Chrome i Firefox. Na liście połączeń na [ebilet.intercity.pl](htt
 
 Miejsca specjalne są przeznaczone dla OzN, osoby na wózku, opiekuna osoby na wózku, osoby z dzieckiem do lat 6 i osoby z rowerem. PKP Intercity zwykle sprzedaje je tylko tym pasażerom.
 
-Najedź myszą na plakietkę, aby zobaczyć typy miejsc specjalnych i godzinę pobrania danych.
+Najedź myszą na plakietkę, aby zobaczyć podział zwykłych miejsc (przy oknie, od korytarza, w środku oraz w wagonach przedziałowych i bezprzedziałowych), typy miejsc specjalnych i godzinę pobrania danych.
 
 Dla połączenia z przesiadką wtyczka pokazuje najmniejszą liczbę ze wszystkich odcinków. Liczby dla każdego odcinka są w podpowiedzi.
+
+Przy bilecie w obie strony wtyczka pokazuje miejsca na obu listach: wylotu i powrotu.
 
 ## Instalacja
 
