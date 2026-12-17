@@ -72,6 +72,8 @@ function start() {
       seats: service,
       tooltip: createTooltip(document, window),
       searchDate: () => new URLSearchParams(location.search).get('dwyj'),
+      // A round trip (tam i z powrotem): the return list has its own date.
+      returnDate: () => new URLSearchParams(location.search).get('backdwyj'),
       visibility: 'IntersectionObserver' in window ? intersectionWatcher(window) : undefined,
     });
     cards = controller;

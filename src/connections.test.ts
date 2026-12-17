@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { createConnectionStore } from './connections';
-import { connection, train } from './test-helpers';
+import { connection, fixtureJson, train } from './test-helpers';
 
 const ic54 = (date: string) =>
   connection(train({ nrPociagu: 54, dataWyjazdu: `${date} 04:10:00`, dataPrzyjazdu: `${date} 07:06:00` }));
@@ -74,5 +74,25 @@ describe('find', () => {
     store.remember(json);
     store.remember(structuredClone(json));
     expect(store.find({ date: '2026-11-15', ...card, text: '' })).not.toBeNull();
+  });
+});
+
+describe('round trip (real search responses of 17.12.2026)', () => {
+  // The page searches both legs at once: Gdynia Gł. -> Wrocław Gł. on 17.12 ("dwyj")
+  // and Wrocław Gł. -> Gdynia Gł. on 18.12 ("backdwyj"). IC3 remembers both responses.
+  const tlk35100 = { dep: '17:00', arr: '22:00', text: '35100 Pomorzanin Wrocław Gł. Gdynia Gł.' };
+
+  test('the return connection is found by the date of the return list', async () => {
+    const store = createConnectionStore();
+    store.remember(await fixtureJson('search-roundtrip-outbound.json'));
+    store.remember(await fixtureJson('search-roundtrip-return.json'));
+    expect(store.find({ date: '2026-12-18', ...tlk35100 })?.pociagi[0]?.nrPociagu).toBe(35100);
+  });
+
+  test('the date of the outbound list ("dwyj") does not find it: IC3 must use "backdwyj" for the return list', async () => {
+    const store = createConnectionStore();
+    store.remember(await fixtureJson('search-roundtrip-outbound.json'));
+    store.remember(await fixtureJson('search-roundtrip-return.json'));
+    expect(store.find({ date: '2026-12-17', ...tlk35100 })).toBeNull();
   });
 });

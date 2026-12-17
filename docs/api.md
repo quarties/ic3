@@ -48,6 +48,30 @@ Odpowiedź: `polaczenia[]`. Każde połączenie ma `pociagi[]` (jeden pociąg na
 
 IC3 nie wysyła tego zapytania. Czyta odpowiedzi, które pobiera strona.
 
+### Bilet w obie strony
+
+Formularz „Tam i z powrotem" dodaje do adresu strony parametry powrotu z przedrostkiem `back`. Wylot zostaje w parametrach bez przedrostka:
+
+```
+/wyszukiwanie?dwyj=2026-12-17&swyj=41&sprzy=248&time=19%3A14&przy=0&sprzez=&ticket100=1010&ticket50=&polbez=0
+  &backdwyj=2026-12-18&backswyj=248&backsprzy=41&backtime=00%3A00&backprzy=0&backsprzez=&backpolbez=0
+```
+
+Strona wysyła wtedy dwa równoległe zapytania `wyszukajPolaczenia` w tym samym formacie:
+
+| Zapytanie | `dataWyjazdu` | `stacjaWyjazdu` → `stacjaPrzyjazdu` |
+|---|---|---|
+| wylot | `dwyj` | `swyj` → `sprzy` |
+| powrót | `backdwyj` | `backswyj` → `backsprzy` |
+
+Formularz ma osobne pola stacji powrotu. Strona wstawia tam stacje wylotu w odwrotnej kolejności, ale użytkownik może je zmienić.
+
+Wyniki są w dwóch listach `ul` jedna pod drugą. Pierwsza to wylot, druga to powrót (nagłówek „Połączenie z powrotem"). Każda lista ma własny dzień. IC3 dopasowuje karty pierwszej listy do daty `dwyj`, a karty drugiej listy do daty `backdwyj` (`src/ui/cards.ts`). Gdy na stronie jest tylko jedna lista (druga nie ma wyników), IC3 sprawdza obie daty. Pokazuje wynik tylko wtedy, gdy pasuje dokładnie jedno połączenie.
+
+Do wersji 1.0.1 IC3 używał `dwyj` dla obu list. Karty powrotu nie znajdowały swoich połączeń i nie miały plakietki.
+
+Sprawdzone 17.12.2026 w Chrome (wersja serwisu `1.6.30`). Prawdziwe odpowiedzi obu zapytań: `src/__fixtures__/search-roundtrip-outbound.json` i `search-roundtrip-return.json`.
+
 ## Ceny (IC3 ich nie używa)
 
 `POST …/endpoint/Sprzedaz` z `"metoda": "sprawdzCenyLite"` zwraca ceny dla klas i komunikaty typu „Brak miejsc ogólnodostępnych”. Ten endpoint nie mówi, czy są wolne miejsca. Zwraca cenę także wtedy, gdy zostały tylko miejsca specjalne. Dlatego IC3 liczy miejsca z mapy wagonów.
