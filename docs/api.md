@@ -1,6 +1,6 @@
 # API serwisu e-IC 2.0
 
-Nieoficjalny opis. Stan na listopad 2026, wersja aplikacji `1.6.20`. PKP Intercity może zmienić API bez ostrzeżenia.
+Nieoficjalny opis. Stan na listopad 2026, wersja aplikacji `1.6.20`. Nagłówki, wyszukiwanie połączeń i bilet w obie strony sprawdzone ponownie 17.12.2026 (wersja `1.6.30`). PKP Intercity może zmienić API bez ostrzeżenia.
 
 ## Ochrona przed botami
 
@@ -12,8 +12,8 @@ Wszystkie zapytania wysyłają:
 
 ```
 accept: application/json, text/plain, */*
-app-version: 1.6.20
-app-version-1.6.20:            (pusty nagłówek, nazwa zawiera wersję)
+app-version: 1.6.30
+app-version-1.6.30:            (pusty nagłówek, nazwa zawiera wersję)
 ```
 
 IC3 czyta aktualną wersję z nagłówka `app-version`, który wysyła strona.
