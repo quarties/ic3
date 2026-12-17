@@ -12,6 +12,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 
 - Bilet w obie strony: lista „Połączenie z powrotem" nie pokazywała miejsc. IC3 szukał połączeń powrotu z datą wylotu (`dwyj`) zamiast z datą powrotu (`backdwyj`).
 
+### Projekt
+
+- `docs/smoke-test.md`: lista kontrolna do ręcznego sprawdzenia przed wydaniem (5 scenariuszy na żywej stronie).
+- Domyślna wersja aplikacji w nagłówku to `1.6.30`. Strona wysyła własną wersję, a IC3 ją czyta.
+
 ## [1.0.1] - 2026-11-22
 
 ### Naprawione

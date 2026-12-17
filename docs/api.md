@@ -68,6 +68,8 @@ Formularz ma osobne pola stacji powrotu. Strona wstawia tam stacje wylotu w odwr
 
 Wyniki są w dwóch listach `ul` jedna pod drugą. Pierwsza to wylot, druga to powrót (nagłówek „Połączenie z powrotem"). Każda lista ma własny dzień. IC3 dopasowuje karty pierwszej listy do daty `dwyj`, a karty drugiej listy do daty `backdwyj` (`src/ui/cards.ts`). Gdy na stronie jest tylko jedna lista (druga nie ma wyników), IC3 sprawdza obie daty. Pokazuje wynik tylko wtedy, gdy pasuje dokładnie jedno połączenie.
 
+Strzałki dnia nad listą powrotną zmieniają `backdwyj` w adresie. `dwyj` zostaje bez zmian (sprawdzone 17.12.2026: 19.12 → 20.12). IC3 czyta oba parametry przy każdym skanie kart, więc po zmianie dnia karty dostają dane nowego dnia.
+
 Do wersji 1.0.1 IC3 używał `dwyj` dla obu list. Karty powrotu nie znajdowały swoich połączeń i nie miały plakietki.
 
 Sprawdzone 17.12.2026 w Chrome (wersja serwisu `1.6.30`). Prawdziwe odpowiedzi obu zapytań: `src/__fixtures__/search-roundtrip-outbound.json` i `search-roundtrip-return.json`.
