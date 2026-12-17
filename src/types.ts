@@ -47,6 +47,16 @@ export interface ClassCount {
   special: number;
   /** Special seats by type, e.g. { "Miejsce dla osoby z rowerem": 6 }. */
   types: Record<string, number>;
+  /**
+   * Normal free seats by place in the row: "okno", "korytarz", "środek".
+   * Only seats with a place in their label. Missing when there is none, and in cache entries of IC3 1.0.
+   */
+  places?: Record<string, number>;
+  /**
+   * Normal free seats by wagon layout, from `wagonySchemat`: "WITH_COMPARTMENTS", "WITHOUT_COMPARTMENTS", "MIXED".
+   * Missing when there is none, and in cache entries of IC3 1.0.
+   */
+  layouts?: Record<string, number>;
 }
 
 export type SeatCounts = Record<SeatClass, ClassCount>;

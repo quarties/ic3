@@ -135,6 +135,12 @@ Odpowiedź to SVG. Każde miejsce to element `<g>` z `aria-label` i obrazkiem z 
 
 Tekst po `niewybrane ,` to cecha miejsca. IC3 uznaje miejsce za specjalne, gdy cecha pasuje do `/OzN|wózk|opiekun|dzieck|rower/i`. Inne cechy, na przykład „Strefa Ciszy*”, oznaczają zwykłe miejsce.
 
+Między klasą a statusem może być położenie miejsca w rzędzie: `okno`, `korytarz` albo `środek`. API wysyła `?rodek` zamiast `środek` (widać to w `src/__fixtures__/wagon-ic134-272.svg`), więc IC3 rozpoznaje oba zapisy. Część miejsc nie ma położenia, na przykład miejsca dla osoby z rowerem.
+
+Układ wagonu jest na końcu schematu w polu `wagonySchemat` składu, na przykład `2022,WITH_COMPARTMENTS`. Znane wartości: `WITH_COMPARTMENTS` (przedziałowy), `WITHOUT_COMPARTMENTS` (bezprzedziałowy) i `MIXED` (mieszany).
+
+Z tych danych IC3 liczy podział zwykłych miejsc w podpowiedzi plakietki: według położenia i według układu wagonu. Miejsca specjalne są poza podziałem. Podział nie wymaga nowych zapytań: dane są w mapach wagonów, które IC3 i tak pobiera.
+
 ## Błędy
 
 Sprawdzone w listopadzie 2026: kod frontendu e-IC 2.0 (`main.*.js`) i 10 celowo błędnych zapytań do `/grm/`.
