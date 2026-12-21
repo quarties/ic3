@@ -490,6 +490,26 @@ describe('round trip: two lists, each with its own date', () => {
     expect(badges()).toHaveLength(0);
   });
 
+  describe('only one list on the page: another train with the same times on the other day', () => {
+    // Train 9999 runs at the times of the card (3604, 20:01 - 22:50) on the return day.
+    const other = connection(
+      train({ nrPociagu: 9999, dataWyjazdu: `${BACK_DATE} 20:01:00`, dataPrzyjazdu: `${BACK_DATE} 22:50:00` }),
+    );
+
+    test('the card has no connection on its own day: IC3 shows nothing, not the data of train 9999', async () => {
+      const { controller, asked, badges } = setupRoundTrip(CARD_HTML, [[other]]);
+      await controller.processAll();
+      expect(asked()).toEqual([]);
+      expect(badges()).toHaveLength(0);
+    });
+
+    test('the card has its connection: train 9999 does not hide it', async () => {
+      const { controller, asked } = setupRoundTrip(CARD_HTML, [[grottger], [other]]);
+      await controller.processAll();
+      expect(asked()).toEqual([grottger]);
+    });
+  });
+
   test('a one-way search (no "backdwyj"): the date of the page decides, as before', async () => {
     const { controller, asked } = setupRoundTrip(CARD_HTML + RETURN_CARD_HTML, [[grottger], [matejko]], null);
     await controller.processAll();

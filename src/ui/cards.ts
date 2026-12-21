@@ -103,8 +103,12 @@ export function createCardController(deps: CardControllerDeps) {
   function findConnection(card: HTMLElement, times: { dep: string; arr: string }): Connection | null {
     const text = card.textContent ?? '';
     const found = new Set<Connection>();
-    for (const date of datesFor(card)) {
-      const conn = connections.find({ date, ...times, text });
+    const dates = datesFor(card);
+    // More than one date: the date of the card is a guess, so the train numbers must match.
+    // Otherwise a train with other numbers at the same times on the other day counts.
+    const exact = dates.length > 1;
+    for (const date of dates) {
+      const conn = connections.find({ date, ...times, text, exact });
       if (conn) found.add(conn);
     }
     // The same train at the same times on both days: the card does not tell which day it shows.
