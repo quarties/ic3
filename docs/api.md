@@ -1,6 +1,6 @@
 # API serwisu e-IC 2.0
 
-Nieoficjalny opis. Stan na listopad 2026, wersja aplikacji `1.6.20`. PKP Intercity może zmienić API bez ostrzeżenia.
+Nieoficjalny opis. Stan na listopad 2026, wersja aplikacji `1.6.20`. Nagłówki, wyszukiwanie połączeń i bilet w obie strony sprawdzone ponownie 17.12.2026 (wersja `1.6.30`). PKP Intercity może zmienić API bez ostrzeżenia.
 
 ## Ochrona przed botami
 
@@ -12,8 +12,8 @@ Wszystkie zapytania wysyłają:
 
 ```
 accept: application/json, text/plain, */*
-app-version: 1.6.20
-app-version-1.6.20:            (pusty nagłówek, nazwa zawiera wersję)
+app-version: 1.6.30
+app-version-1.6.30:            (pusty nagłówek, nazwa zawiera wersję)
 ```
 
 IC3 czyta aktualną wersję z nagłówka `app-version`, który wysyła strona.
@@ -47,6 +47,32 @@ Strona trzyma słownik w `localStorage['eic2-library']`, w polu `data.stationsLi
 Odpowiedź: `polaczenia[]`. Każde połączenie ma `pociagi[]` (jeden pociąg na każdy odcinek) z polami `kategoriaPociagu`, `nrPociagu`, `nazwaPociagu`, `dataWyjazdu`, `dataPrzyjazdu`, `stacjaWyjazdu`, `stacjaPrzyjazdu`.
 
 IC3 nie wysyła tego zapytania. Czyta odpowiedzi, które pobiera strona.
+
+### Bilet w obie strony
+
+Formularz „Tam i z powrotem” dodaje do adresu strony parametry powrotu z przedrostkiem `back`. Wylot zostaje w parametrach bez przedrostka:
+
+```
+/wyszukiwanie?dwyj=2026-12-17&swyj=41&sprzy=248&time=19%3A14&przy=0&sprzez=&ticket100=1010&ticket50=&polbez=0
+  &backdwyj=2026-12-18&backswyj=248&backsprzy=41&backtime=00%3A00&backprzy=0&backsprzez=&backpolbez=0
+```
+
+Strona wysyła wtedy dwa równoległe zapytania `wyszukajPolaczenia` w tym samym formacie:
+
+| Zapytanie | `dataWyjazdu` | `stacjaWyjazdu` → `stacjaPrzyjazdu` |
+|---|---|---|
+| wylot | `dwyj` | `swyj` → `sprzy` |
+| powrót | `backdwyj` | `backswyj` → `backsprzy` |
+
+Formularz ma osobne pola stacji powrotu. Strona wstawia tam stacje wylotu w odwrotnej kolejności, ale użytkownik może je zmienić.
+
+Wyniki są w dwóch listach `ul` jedna pod drugą. Pierwsza to wylot, druga to powrót (nagłówek „Połączenie z powrotem”). Każda lista ma własny dzień. IC3 dopasowuje karty pierwszej listy do daty `dwyj`, a karty drugiej listy do daty `backdwyj` (`src/ui/cards.ts`). Gdy na stronie jest tylko jedna lista (druga nie ma wyników), IC3 sprawdza obie daty. Pokazuje wynik tylko wtedy, gdy pasuje dokładnie jedno połączenie.
+
+Strzałki dnia nad listą powrotną zmieniają `backdwyj` w adresie. `dwyj` zostaje bez zmian (sprawdzone 17.12.2026: 19.12 → 20.12). IC3 czyta oba parametry przy każdym skanie kart, więc po zmianie dnia karty dostają dane nowego dnia.
+
+Do wersji 1.0.1 IC3 używał `dwyj` dla obu list. Karty powrotu nie znajdowały swoich połączeń i nie miały plakietki.
+
+Sprawdzone 17.12.2026 w Chrome (wersja serwisu `1.6.30`). Prawdziwe odpowiedzi obu zapytań: `src/__fixtures__/search-roundtrip-outbound.json` i `search-roundtrip-return.json`.
 
 ## Ceny (IC3 ich nie używa)
 
@@ -110,6 +136,12 @@ Odpowiedź to SVG. Każde miejsce to element `<g>` z `aria-label` i obrazkiem z 
 | `3` | zajęte albo niedostępne |
 
 Tekst po `niewybrane ,` to cecha miejsca. IC3 uznaje miejsce za specjalne, gdy cecha pasuje do `/OzN|wózk|opiekun|dzieck|rower/i`. Inne cechy, na przykład „Strefa Ciszy*”, oznaczają zwykłe miejsce.
+
+Między klasą a statusem może być położenie miejsca w rzędzie: `okno`, `korytarz` albo `środek`. API wysyła `?rodek` zamiast `środek` (widać to w `src/__fixtures__/wagon-ic134-272.svg`), więc IC3 rozpoznaje oba zapisy. Część miejsc nie ma położenia, na przykład miejsca dla osoby z rowerem.
+
+Układ wagonu jest na końcu schematu w polu `wagonySchemat` składu, na przykład `2022,WITH_COMPARTMENTS`. Znane wartości: `WITH_COMPARTMENTS` (przedziałowy), `WITHOUT_COMPARTMENTS` (bezprzedziałowy) i `MIXED` (mieszany).
+
+Z tych danych IC3 liczy podział zwykłych miejsc w podpowiedzi plakietki: według położenia i według układu wagonu. Miejsca specjalne są poza podziałem. Podział nie wymaga nowych zapytań: dane są w mapach wagonów, które IC3 i tak pobiera.
 
 ## Błędy
 

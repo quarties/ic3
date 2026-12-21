@@ -1,3 +1,7 @@
+/**
+ * The tooltip (`.ic3-tip`) uses `pre-wrap`, not `pre-line`: `pre-line` removes the spaces at the start
+ * of a line, and the tooltip indents the lines of each leg under "Odcinek N".
+ */
 export const CSS = `
 .ic3-row { align-items: flex-start !important; }
 .ic3-cell { justify-content: flex-start !important; }
@@ -13,7 +17,7 @@ export const CSS = `
 .ic3-tip {
   position: fixed; z-index: 2147483647; display: none; max-width: 360px;
   padding: 8px 10px; border-radius: 6px; background: #1f2933; color: #fff;
-  font-size: 12px; line-height: 1.5; white-space: pre-line; pointer-events: none;
+  font-size: 12px; line-height: 1.5; white-space: pre-wrap; pointer-events: none;
   box-shadow: 0 4px 12px rgba(0, 0, 0, .25);
 }
 `;

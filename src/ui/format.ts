@@ -1,5 +1,5 @@
 import { bicycleSeats } from '../seats';
-import type { ConnectionResult, SeatClass } from '../types';
+import type { ClassCount, ConnectionResult, SeatClass } from '../types';
 
 export type BadgeState = 'ok' | 'special' | 'none';
 
@@ -44,18 +44,50 @@ export function badgeText(result: ConnectionResult, cls: SeatClass): BadgeText {
 
 const defaultTime = (t: number) => new Date(t).toLocaleTimeString('pl-PL');
 
+/** Keys of `ClassCount.places` and `ClassCount.layouts` in the order of the tooltip, with their Polish words. */
+const PLACE_WORDS: [key: string, word: string][] = [
+  ['okno', 'przy oknie'],
+  ['korytarz', 'od korytarza'],
+  ['środek', 'w środku'],
+];
+const LAYOUT_WORDS: [key: string, word: string][] = [
+  ['WITH_COMPARTMENTS', 'przedziałowych'],
+  ['WITHOUT_COMPARTMENTS', 'bezprzedziałowych'],
+  ['MIXED', 'mieszanych'],
+];
+
+/** "przy oknie 20, od korytarza 12": the parts of `record` that exist, in the order of `words`. */
+const parts = (record: Record<string, number> | undefined, words: [string, string][]): string =>
+  words
+    .filter(([key]) => record?.[key])
+    .map(([key, word]) => `${word} ${record![key]}`)
+    .join(', ');
+
+/** The normal seats of one class by place and by wagon layout. Empty when the data has neither. */
+function breakdownLines(c: ClassCount): string[] {
+  // Some seats have no place in their label (IC 3816, wagon 13). Count them, or the places add up
+  // to less than the badge. Without `places` (a cache entry of IC3 1.0) there is nothing to compare.
+  const placed = PLACE_WORDS.reduce((sum, [key]) => sum + (c.places?.[key] ?? 0), 0);
+  const noPlace = c.places ? c.free - placed : 0;
+  const places = [parts(c.places, PLACE_WORDS), noPlace > 0 ? `bez opisu miejsca ${noPlace}` : ''].filter(Boolean).join(', ');
+  const layouts = parts(c.layouts, LAYOUT_WORDS);
+  return [places && `Zwykłe: ${places}`, layouts && `Zwykłe: w wagonach ${layouts}`].filter(Boolean);
+}
+
 /**
- * Tooltip text: special seat types (for each leg of a connection with changes)
- * and the time of the oldest data.
+ * Tooltip text: normal seats by place and wagon layout, special seat types
+ * (both for each leg of a connection with changes) and the time of the oldest data.
  */
 export function tooltipText(result: ConnectionResult, cls: SeatClass, formatTime = defaultTime): string {
   const multi = result.legs.length > 1;
+  const indent = multi ? '   ' : '';
   const lines: string[] = [];
   result.legs.forEach((leg, i) => {
     const c = leg[cls];
     if (multi) lines.push(`Odcinek ${i + 1}: ${normal(c.free)}, ${special(c.special)}`);
+    for (const line of breakdownLines(c)) lines.push(indent + line);
     for (const [type, n] of Object.entries(c.types).sort((a, b) => b[1] - a[1])) {
-      lines.push(`${multi ? '   ' : ''}${type}: ${n}`);
+      lines.push(`${indent}${type}: ${n}`);
     }
   });
   if (lines.length) lines.push('');

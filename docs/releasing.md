@@ -8,8 +8,9 @@ Wersja jest w jednym miejscu: `package.json`. Build wpisuje ją do `manifest.jso
 2. W `CHANGELOG.md` zmień `## [Unreleased]` na `## [X.Y.Z] - RRRR-MM-DD`.
 3. Nad tą sekcją dodaj nową, pustą sekcję `## [Unreleased]`.
 4. Uruchom `bun run check`. Typecheck, testy i lint muszą przejść.
-5. Zrób commit: `git commit -am "Release X.Y.Z"`.
-6. Dodaj tag i wyślij go:
+5. Przejdź [listę kontrolną](smoke-test.md) na ebilet.intercity.pl, w przeglądarce z `dist/chrome/` albo `dist/firefox/`.
+6. Zrób commit: `git commit -am "Release X.Y.Z"`.
+7. Dodaj tag i wyślij go:
    ```sh
    git tag vX.Y.Z
    git push origin main vX.Y.Z

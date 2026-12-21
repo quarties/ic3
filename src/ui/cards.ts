@@ -38,8 +38,10 @@ export interface CardControllerDeps {
   connections: ConnectionStore;
   seats: SeatService;
   tooltip?: Tooltip;
-  /** Search date from the page URL ("dwyj"). */
+  /** Search date from the page URL ("dwyj"). For a round trip: the date of the outbound list. */
   searchDate: () => string | null;
+  /** Date of the return list from the page URL ("backdwyj"). Null for a one-way search. */
+  returnDate?: () => string | null;
   /** Without a watcher, every card counts as visible (tests, old browsers). */
   visibility?: VisibilityWatcher;
   /** Wait after the last page change before a scan. */
@@ -58,7 +60,7 @@ export interface CardControllerDeps {
  * A hidden browser tab sends no requests.
  */
 export function createCardController(deps: CardControllerDeps) {
-  const { doc, connections, seats, tooltip, searchDate, visibility, delayMs = 300 } = deps;
+  const { doc, connections, seats, tooltip, searchDate, returnDate, visibility, delayMs = 300 } = deps;
   const { notReadyRetryMs = 2000, setTimer = browserTimer } = deps;
   const watched = new WeakSet<HTMLElement>();
   const visible = new Set<HTMLElement>();
@@ -82,11 +84,43 @@ export function createCardController(deps: CardControllerDeps) {
     return seats.retryIn(conn) ?? RETRY_MS;
   }
 
+  /**
+   * The dates that the connection of a card can have.
+   * A round trip shows two lists, the outbound list first and the return list second.
+   * Each list has its own date in the URL: "dwyj" and "backdwyj".
+   */
+  function datesFor(card: HTMLElement): (string | null)[] {
+    const outbound = searchDate();
+    const back = returnDate?.() ?? null;
+    if (!back) return [outbound];
+    const lists = [...new Set([...doc.querySelectorAll<HTMLElement>(CARD_SELECTOR)].map((c) => c.parentElement))];
+    // Both lists are on the page: the position of the list of this card decides.
+    if (lists.length === 2) return [lists.indexOf(card.parentElement) === 0 ? outbound : back];
+    // One list only (the other has no results): the list of this card is not known, so try both dates.
+    return [outbound, back];
+  }
+
+  function findConnection(card: HTMLElement, times: { dep: string; arr: string }): Connection | null {
+    const text = card.textContent ?? '';
+    const found = new Set<Connection>();
+    const dates = datesFor(card);
+    // More than one date: the date of the card is a guess, so the train numbers must match.
+    // Otherwise a train with other numbers at the same times on the other day counts.
+    const exact = dates.length > 1;
+    for (const date of dates) {
+      const conn = connections.find({ date, ...times, text, exact });
+      if (conn) found.add(conn);
+    }
+    // The same train at the same times on both days: the card does not tell which day it shows.
+    // Show nothing, not the data of a wrong day.
+    return found.size === 1 ? [...found][0]! : null;
+  }
+
   async function processCard(card: HTMLElement): Promise<void> {
     if (doc.hidden) return;
     const times = cardTimes(card);
     if (!times) return;
-    const conn = connections.find({ date: searchDate(), ...times, text: card.textContent ?? '' });
+    const conn = findConnection(card, times);
     if (!conn) return;
 
     const cells = Object.entries(classCells(card)) as [string, HTMLElement][];

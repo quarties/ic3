@@ -47,7 +47,14 @@ test('TLK 53171 (night train, arrival next day): wagonyNiedostepne lists all wag
   // Sleepers and couchettes (21-24, 30, 31) have no schema.
   const asked = (api.wagonSvg as ReturnType<typeof mock>).mock.calls.map((call) => call[1]);
   expect(asked).toEqual([10, 11, 12, 13, 14, 15]);
-  expect(c[2]).toEqual({ free: 34, special: 6, types: { 'Miejsce dla osoby z rowerem': 6 } });
+  expect(c[2]).toEqual({
+    free: 34,
+    special: 6,
+    types: { 'Miejsce dla osoby z rowerem': 6 },
+    // Wagon 14 has the schema "2221,2033,WITHOUT_COMPARTMENTS".
+    places: { okno: 13, korytarz: 21 },
+    layouts: { WITHOUT_COMPARTMENTS: 34 },
+  });
 });
 
 test('skips a wagon without a seat-map schema', async () => {

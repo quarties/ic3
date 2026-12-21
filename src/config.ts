@@ -15,7 +15,7 @@ export const WAGON_DELAY_MS = 150;
 export const TRAIN_DELAY_MS = 300;
 
 /** The page sends its version in a header. This value is used until the page sends one. */
-export const DEFAULT_APP_VERSION = '1.6.20';
+export const DEFAULT_APP_VERSION = '1.6.30';
 
 /** localStorage key where ebilet.intercity.pl keeps its dictionaries (stations and more). */
 export const LIBRARY_STORAGE_KEY = 'eic2-library';

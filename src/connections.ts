@@ -20,6 +20,11 @@ export interface CardQuery {
   arr: string;
   /** All text of the card, to check the train numbers. */
   text: string;
+  /**
+   * The date is a guess. Take a connection only when its train numbers are on the card.
+   * Without it, a single connection at these times counts even if the numbers differ.
+   */
+  exact?: boolean;
 }
 
 export interface ConnectionStore {
@@ -47,7 +52,7 @@ export function createConnectionStore(): ConnectionStore {
       return true;
     },
 
-    find({ date, dep, arr, text }) {
+    find({ date, dep, arr, text, exact }) {
       // The list on the page shows only departures on the date in the URL ("Later" stops at
       // midnight, checked in November 2026). So with a date, never use a connection of another day.
       // Without a date, use the most recent response.
@@ -57,7 +62,7 @@ export function createConnectionStore(): ConnectionStore {
       if (!list.length) return null;
       const match = list.find((c) => c.pociagi.every((t) => text.includes(String(t.nrPociagu))));
       // If the train numbers do not decide, show nothing rather than data of a wrong train.
-      return match ?? (list.length === 1 ? list[0]! : null);
+      return match ?? (!exact && list.length === 1 ? list[0]! : null);
     },
   };
 }
