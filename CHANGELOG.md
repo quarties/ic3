@@ -8,12 +8,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 
 ### Dodane
 
-- Podpowiedź przy plakietce pokazuje podział zwykłych miejsc: przy oknie, od korytarza, w środku oraz w wagonach przedziałowych, bezprzedziałowych i mieszanych ([#4](https://github.com/quarties/ic3/issues/4)). Bez nowych zapytań: dane są w mapach wagonów, które IC3 już pobiera.
+- Podpowiedź przy plakietce pokazuje tabelę zwykłych miejsc: w przedziale lub bez przedziału oraz przy oknie, w środku i od korytarza. Wagony mieszane mają osobny wiersz ([#4](https://github.com/quarties/ic3/issues/4)). Bez nowych zapytań: dane są w mapach wagonów, które IC3 już pobiera.
+
+### Zmienione
+
+- Nowy układ podpowiedzi: sekcje „Zwykłe” i „Specjalne”, krótkie nazwy miejsc specjalnych i numer pociągu przy każdym odcinku.
 
 ### Naprawione
 
 - Bilet w obie strony: lista „Połączenie z powrotem” nie pokazywała miejsc. IC3 szukał połączeń powrotu z datą wylotu (`dwyj`) zamiast z datą powrotu (`backdwyj`).
-- Podpowiedź połączenia z przesiadką: linie pod nagłówkiem „Odcinek N” mają wcięcie. Wcześniej przeglądarka je usuwała.
 
 ### Projekt
 

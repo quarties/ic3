@@ -32,3 +32,21 @@ test('another badge is removed: the tooltip stays', () => {
   expect(tip()!.style.display).toBe('block');
   expect(tip()!.textContent).toBe('tip a');
 });
+
+test('a TooltipModel shows as a table, API texts stay text', () => {
+  const b = document.createElement('div');
+  document.body.replaceChildren(b);
+  createTooltip(document, window).attach(b);
+  b.dataset.tip = JSON.stringify({
+    legs: [{ title: '', free: 3, columns: ['okno', 'korytarz'], rows: [{ label: 'w przedziale', cells: [3, 0] }], special: 1, types: ['<b>x</b> 1'] }],
+    time: 'Dane z 19:08:59',
+  });
+  b.dispatchEvent(new window.Event('mouseenter'));
+  const tip = document.querySelector('.ic3-tip')!;
+  expect([...tip.querySelectorAll('tr')].map((tr) => [...tr.children].map((c) => c.textContent))).toEqual([
+    ['', 'okno', 'korytarz'],
+    ['w przedziale', '3', '–'],
+  ]);
+  expect(tip.querySelector('b')).toBeNull();
+  expect(tip.querySelector('.ic3-items')!.textContent).toBe('<b>x</b> 1');
+});

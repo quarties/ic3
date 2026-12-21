@@ -12,7 +12,7 @@ Adresy w tabeli to szablony. Zamień `RRRR-MM-DD` na dzień z przyszłości. Kod
 
 | # | Scenariusz | Jak | Oczekiwany wynik |
 |---|---|---|---|
-| 1 | Połączenie bezpośrednie | Kraków Gł. → Wrocław Gł.: `/wyszukiwanie?dwyj=RRRR-MM-DD&swyj=85&sprzy=248&time=09%3A00&przy=0&sprzez=&ticket100=1010&ticket50=&polbez=0` | Plakietki „N wolnych” pod ceną klasy 1 i klasy 2. W podpowiedzi: podział zwykłych miejsc (okno, korytarz, wagony przedziałowe i bezprzedziałowe) i godzina danych. |
+| 1 | Połączenie bezpośrednie | Kraków Gł. → Wrocław Gł.: `/wyszukiwanie?dwyj=RRRR-MM-DD&swyj=85&sprzy=248&time=09%3A00&przy=0&sprzez=&ticket100=1010&ticket50=&polbez=0` | Plakietki „N wolnych” pod ceną klasy 1 i klasy 2. W podpowiedzi: tabela zwykłych miejsc (w przedziale, bez przedziału; okno, środek, korytarz), miejsca specjalne i godzina danych. |
 | 2 | Przesiadka | Dowolne połączenie z napisem „1 przesiadka”. | Liczba to najmniejsza wartość z odcinków. Podpowiedź ma bloki „Odcinek 1” i „Odcinek 2”. |
 | 3 | Pociąg nocny | Wieczorny pociąg z przyjazdem następnego dnia, na przykład Warszawa Centralna → Zakopane. | Nie ma „brak miejsc”, gdy mapa miejsc w serwisie pokazuje wolne miejsca ([#1](https://github.com/quarties/ic3/issues/1)). |
 | 4 | Tam i z powrotem | Formularz „Tam i z powrotem”, Gdynia Gł. → Wrocław Gł., dwa różne dni. Adres ma też parametry `backdwyj`, `backswyj`, `backsprzy`. | Plakietki na obu listach: wylotu i „Połączenie z powrotem”. Po zmianie dnia na liście powrotnej: plakietki dla nowego dnia. |

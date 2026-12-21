@@ -23,7 +23,6 @@ export function seats(n: number, nominative: string, genitive: string): string {
 
 const free = (n: number) => seats(n, 'wolne', 'wolnych');
 const special = (n: number) => seats(n, 'specjalne', 'specjalnych');
-const normal = (n: number) => seats(n, 'zwykłe', 'zwykłych');
 
 /** Texts for one class cell. Pure function, no DOM. */
 export function badgeText(result: ConnectionResult, cls: SeatClass): BadgeText {
@@ -44,53 +43,83 @@ export function badgeText(result: ConnectionResult, cls: SeatClass): BadgeText {
 
 const defaultTime = (t: number) => new Date(t).toLocaleTimeString('pl-PL');
 
-/** Keys of `ClassCount.places` and `ClassCount.layouts` in the order of the tooltip, with their Polish words. */
-const PLACE_WORDS: [key: string, word: string][] = [
-  ['okno', 'przy oknie'],
-  ['korytarz', 'od korytarza'],
-  ['środek', 'w środku'],
+/** Rows and columns of the table of normal seats: key in `ClassCount.grid` and Polish header. */
+const LAYOUT_ROWS: [layout: string, label: string][] = [
+  ['WITH_COMPARTMENTS', 'w przedziale'],
+  ['WITHOUT_COMPARTMENTS', 'bez przedziału'],
+  // The seat label does not say if a seat of a mixed wagon is in a compartment.
+  ['MIXED', 'wagon mieszany'],
+  ['', 'inny wagon'],
 ];
-const LAYOUT_WORDS: [key: string, word: string][] = [
-  ['WITH_COMPARTMENTS', 'przedziałowych'],
-  ['WITHOUT_COMPARTMENTS', 'bezprzedziałowych'],
-  ['MIXED', 'mieszanych'],
+const PLACE_COLUMNS: [place: string, label: string][] = [
+  ['okno', 'okno'],
+  ['środek', 'środek'],
+  ['korytarz', 'korytarz'],
+  ['', 'bez opisu'],
 ];
 
-/** "przy oknie 20, od korytarza 12": the parts of `record` that exist, in the order of `words`. */
-const parts = (record: Record<string, number> | undefined, words: [string, string][]): string =>
-  words
-    .filter(([key]) => record?.[key])
-    .map(([key, word]) => `${word} ${record![key]}`)
-    .join(', ');
+/** Short names of the special seat types. The order matters: "opiekuna osoby na wózku" and "nie na wózku". */
+const SHORT_TYPES: [RegExp, string][] = [
+  [/opiekun/i, 'opiekun'],
+  [/OzN/i, 'OzN'],
+  [/wózk/i, 'wózek'],
+  [/rower/i, 'rower'],
+  [/dzieck/i, 'dziecko do 6 lat'],
+];
 
-/** The normal seats of one class by place and by wagon layout. Empty when the data has neither. */
-function breakdownLines(c: ClassCount): string[] {
-  // Some seats have no place in their label (IC 3816, wagon 13). Count them, or the places add up
-  // to less than the badge. Without `places` (a cache entry of IC3 1.0) there is nothing to compare.
-  const placed = PLACE_WORDS.reduce((sum, [key]) => sum + (c.places?.[key] ?? 0), 0);
-  const noPlace = c.places ? c.free - placed : 0;
-  const places = [parts(c.places, PLACE_WORDS), noPlace > 0 ? `bez opisu miejsca ${noPlace}` : ''].filter(Boolean).join(', ');
-  const layouts = parts(c.layouts, LAYOUT_WORDS);
-  return [places && `Zwykłe: ${places}`, layouts && `Zwykłe: w wagonach ${layouts}`].filter(Boolean);
+/** One leg in the tooltip. Only the rows and the columns with seats are in the table. */
+export interface TooltipLeg {
+  /** Empty for a connection without changes. */
+  title: string;
+  free: number;
+  columns: string[];
+  rows: { label: string; cells: number[] }[];
+  special: number;
+  /** For example "rower 8", the largest group first. */
+  types: string[];
+}
+
+export interface TooltipModel {
+  legs: TooltipLeg[];
+  time: string;
+}
+
+function seatTable(c: ClassCount): Pick<TooltipLeg, 'columns' | 'rows'> {
+  const count = (layout: string, place: string) => c.grid?.[`${layout}|${place}`] ?? 0;
+  const columns = PLACE_COLUMNS.filter(([place]) => LAYOUT_ROWS.some(([layout]) => count(layout, place)));
+  const rows = LAYOUT_ROWS.filter(([layout]) => columns.some(([place]) => count(layout, place))).map(([layout, label]) => ({
+    label,
+    cells: columns.map(([place]) => count(layout, place)),
+  }));
+  return { columns: columns.map(([, label]) => label), rows };
+}
+
+function shortTypes(types: Record<string, number>): string[] {
+  const byName = new Map<string, number>();
+  for (const [type, n] of Object.entries(types)) {
+    const name = SHORT_TYPES.find(([pattern]) => pattern.test(type))?.[1] ?? type;
+    byName.set(name, (byName.get(name) ?? 0) + n);
+  }
+  return [...byName].sort((a, b) => b[1] - a[1]).map(([name, n]) => `${name} ${n}`);
 }
 
 /**
- * Tooltip text: normal seats by place and wagon layout, special seat types
- * (both for each leg of a connection with changes) and the time of the oldest data.
+ * Data of the tooltip: normal seats by wagon layout and place, special seats by type
+ * (both for each leg) and the time of the oldest data. `trains` names the legs, e.g. "IC 38106".
  */
-export function tooltipText(result: ConnectionResult, cls: SeatClass, formatTime = defaultTime): string {
+export function tooltipModel(
+  result: ConnectionResult,
+  cls: SeatClass,
+  trains: string[] = [],
+  formatTime = defaultTime,
+): TooltipModel {
   const multi = result.legs.length > 1;
-  const indent = multi ? '   ' : '';
-  const lines: string[] = [];
-  result.legs.forEach((leg, i) => {
-    const c = leg[cls];
-    if (multi) lines.push(`Odcinek ${i + 1}: ${normal(c.free)}, ${special(c.special)}`);
-    for (const line of breakdownLines(c)) lines.push(indent + line);
-    for (const [type, n] of Object.entries(c.types).sort((a, b) => b[1] - a[1])) {
-      lines.push(`${indent}${type}: ${n}`);
-    }
-  });
-  if (lines.length) lines.push('');
-  lines.push(`Dane z ${formatTime(Math.min(...result.legs.map((l) => l.time)))}`);
-  return lines.join('\n');
+  return {
+    legs: result.legs.map((leg, i) => {
+      const c = leg[cls];
+      const title = multi ? [`Odcinek ${i + 1}`, trains[i]].filter(Boolean).join(' · ') : '';
+      return { title, free: c.free, ...seatTable(c), special: c.special, types: shortTypes(c.types) };
+    }),
+    time: `Dane z ${formatTime(Math.min(...result.legs.map((l) => l.time)))}`,
+  };
 }

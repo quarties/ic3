@@ -100,26 +100,23 @@ describe('countWagonSvg with real seat maps', () => {
       free: 34,
       special: 6,
       types: { 'Miejsce dla osoby z rowerem': 6 },
-      places: { okno: 13, korytarz: 21 },
-      layouts: { WITHOUT_COMPARTMENTS: 34 },
+      grid: { 'WITHOUT_COMPARTMENTS|okno': 13, 'WITHOUT_COMPARTMENTS|korytarz': 21 },
     });
   });
 
-  test('without a layout (unknown schema): no layouts, the places are still counted', async () => {
+  test('without a layout (unknown schema): the layout part of the key is empty', async () => {
     const c = countWagonSvg(await fixture('wagon-tlk53171-14.svg'));
-    expect(c[2].places).toEqual({ okno: 13, korytarz: 21 });
-    expect(c[2].layouts).toBeUndefined();
+    expect(c[2].grid).toEqual({ '|okno': 13, '|korytarz': 21 });
   });
 
-  test('a normal seat without a place is free, but not in the places', async () => {
+  test('a normal seat without a place: the place part of the key is empty', async () => {
     // IC 3816, wagon 13: 6 normal seats of the bicycle area have no place in their label.
     const c = countWagonSvg(await fixture('wagon-ic3816-13.svg'), undefined, 'MIXED');
     expect(c[2].free).toBe(6);
-    expect(c[2].places).toBeUndefined();
-    expect(c[2].layouts).toEqual({ MIXED: 6 });
+    expect(c[2].grid).toEqual({ 'MIXED|': 6 });
   });
 
-  test('special seats are not in the places and not in the layouts', async () => {
+  test('special seats are not in the grid', async () => {
     const c = countWagonSvg(await fixture('wagon-ic134-272.svg'), undefined, 'WITH_COMPARTMENTS');
     expect(c[1]).toEqual({ free: 0, special: 4, types: { 'Miejsce dla OzN – nie na wózku': 4 } });
   });
@@ -135,8 +132,7 @@ describe('countWagonSvg with real seat maps', () => {
       free: 3,
       special: 0,
       types: {},
-      places: { środek: 2, okno: 1 },
-      layouts: { WITH_COMPARTMENTS: 3 },
+      grid: { 'WITH_COMPARTMENTS|środek': 2, 'WITH_COMPARTMENTS|okno': 1 },
     });
   });
 
@@ -156,12 +152,11 @@ test('addCounts adds free seats, special seats and types', () => {
   expect(total).toEqual(counts({ free: 3, special: 3, types: { X: 2, Y: 1 } }, { free: 3 }));
 });
 
-test('addCounts adds the places and the layouts, and adds no keys when there are none', () => {
+test('addCounts adds the grid, and adds no key when there is none', () => {
   const total = emptyCounts();
-  addCounts(total, counts({ free: 2, places: { okno: 1, korytarz: 1 }, layouts: { MIXED: 2 } }, { free: 1 }));
-  addCounts(total, counts({ free: 3, places: { okno: 2, środek: 1 }, layouts: { MIXED: 1, WITH_COMPARTMENTS: 2 } }));
-  expect(total[1].places).toEqual({ okno: 3, korytarz: 1, środek: 1 });
-  expect(total[1].layouts).toEqual({ MIXED: 3, WITH_COMPARTMENTS: 2 });
+  addCounts(total, counts({ free: 2, grid: { 'MIXED|okno': 2 } }, { free: 1 }));
+  addCounts(total, counts({ free: 3, grid: { 'MIXED|okno': 1, 'WITH_COMPARTMENTS|': 2 } }));
+  expect(total[1].grid).toEqual({ 'MIXED|okno': 3, 'WITH_COMPARTMENTS|': 2 });
   expect(total[2]).toEqual({ free: 1, special: 0, types: {} });
 });
 

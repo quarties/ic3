@@ -23,12 +23,11 @@ export function addCounts(a: SeatCounts, b: SeatCounts): SeatCounts {
     a[cls].free += b[cls].free;
     a[cls].special += b[cls].special;
     for (const [type, n] of Object.entries(b[cls].types)) bump(a[cls].types, type, n);
-    // Optional parts: add a key only when `b` has it.
-    for (const key of ['places', 'layouts'] as const) {
-      const from = b[cls][key];
-      if (!from) continue;
-      const into = (a[cls][key] ??= {});
-      for (const [name, n] of Object.entries(from)) bump(into, name, n);
+    // Optional part: add the key only when `b` has it.
+    const grid = b[cls].grid;
+    if (grid) {
+      const into = (a[cls].grid ??= {});
+      for (const [key, n] of Object.entries(grid)) bump(into, key, n);
     }
   }
   return a;
@@ -72,8 +71,8 @@ export function wagonLayout(schema: string | undefined): string | null {
  * Count the free seats in the SVG seat map of one wagon.
  * In the SVG, each seat is a <g aria-label="Miejsce …"> with an <image status="…">.
  * status="1" is free, status="3" is taken or not available.
- * `layout` (see wagonLayout) goes to the layouts of the normal seats. Special seats are in neither
- * the places nor the layouts: their types say more.
+ * `layout` (see wagonLayout) goes to the grid of the normal seats. Special seats are not in the grid:
+ * their types say more.
  */
 export function countWagonSvg(
   svgText: string,
@@ -92,8 +91,7 @@ export function countWagonSvg(
     } else {
       counts[cls].free++;
       const place = seatPlace(label);
-      if (place) bump((counts[cls].places ??= {}), place);
-      if (layout) bump((counts[cls].layouts ??= {}), layout);
+      bump((counts[cls].grid ??= {}), `${layout ?? ''}|${place ?? ''}`);
     }
   }
   return counts;

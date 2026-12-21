@@ -1,7 +1,3 @@
-/**
- * The tooltip (`.ic3-tip`) uses `pre-wrap`, not `pre-line`: `pre-line` removes the spaces at the start
- * of a line, and the tooltip indents the lines of each leg under "Odcinek N".
- */
 export const CSS = `
 .ic3-row { align-items: flex-start !important; }
 .ic3-cell { justify-content: flex-start !important; }
@@ -17,9 +13,17 @@ export const CSS = `
 .ic3-tip {
   position: fixed; z-index: 2147483647; display: none; max-width: 360px;
   padding: 8px 10px; border-radius: 6px; background: #1f2933; color: #fff;
-  font-size: 12px; line-height: 1.5; white-space: pre-wrap; pointer-events: none;
+  font-size: 12px; line-height: 1.5; white-space: pre-line; pointer-events: none;
   box-shadow: 0 4px 12px rgba(0, 0, 0, .25);
 }
+.ic3-leg + .ic3-leg { border-top: 1px solid #4b5563; margin-top: 8px; padding-top: 8px; }
+.ic3-title, .ic3-sec { font-weight: 700; }
+.ic3-tip table { border-collapse: collapse; width: auto; margin: 0; }
+.ic3-tip th, .ic3-tip td { padding: 0 0 0 12px; border: 0; background: none; color: #fff; font-size: 12px; line-height: 1.5; text-align: right; }
+.ic3-tip th { font-weight: 400; opacity: .65; }
+.ic3-tip tr > :first-child { padding-left: 8px; text-align: left; }
+.ic3-items { padding-left: 8px; }
+.ic3-time { margin-top: 8px; opacity: .65; text-align: right; }
 `;
 
 export function injectStyle(doc: Document = document): void {

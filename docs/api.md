@@ -141,7 +141,7 @@ Między klasą a statusem może być położenie miejsca w rzędzie: `okno`, `ko
 
 Układ wagonu jest na końcu schematu w polu `wagonySchemat` składu, na przykład `2022,WITH_COMPARTMENTS`. Znane wartości: `WITH_COMPARTMENTS` (przedziałowy), `WITHOUT_COMPARTMENTS` (bezprzedziałowy) i `MIXED` (mieszany).
 
-Z tych danych IC3 liczy podział zwykłych miejsc w podpowiedzi plakietki: według położenia i według układu wagonu. Miejsca specjalne są poza podziałem. Podział nie wymaga nowych zapytań: dane są w mapach wagonów, które IC3 i tak pobiera.
+Z tych danych IC3 robi tabelę zwykłych miejsc w podpowiedzi plakietki: układ wagonu w wierszach, położenie w kolumnach. Opis miejsca nie mówi, czy miejsce w wagonie mieszanym jest w przedziale. Dlatego wagony mieszane mają osobny wiersz. Miejsca specjalne są poza tabelą. Podział nie wymaga nowych zapytań: dane są w mapach wagonów, które IC3 i tak pobiera.
 
 ## Błędy
 

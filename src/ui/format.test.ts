@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { result } from '../test-helpers';
 import type { TrainResult } from '../types';
-import { badgeText, seats, tooltipText } from './format';
+import { badgeText, seats, tooltipModel } from './format';
 
 const one = (leg: TrainResult) => ({ legs: [leg], total: leg });
 const BIKE = 'Miejsce dla osoby z rowerem';
@@ -38,80 +38,75 @@ describe('badgeText', () => {
   });
 });
 
-describe('tooltipText', () => {
+describe('tooltipModel', () => {
   const time = () => '19:08:59';
+  const model = (r: Parameters<typeof tooltipModel>[0], trains: string[] = []) => tooltipModel(r, 1, trains, time);
 
-  test('one train: types sorted by number, then the time', () => {
-    const r = one(result({ special: 7, types: { A: 2, B: 5 } }));
-    expect(tooltipText(r, 1, time)).toBe('B: 5\nA: 2\n\nDane z 19:08:59');
-  });
-
-  test('no special seats: only the time', () => {
-    expect(tooltipText(one(result({ free: 3 })), 1, time)).toBe('Dane z 19:08:59');
-  });
-
-  test('normal seats by place and by wagon layout, before the special types', () => {
+  test('normal seats in a table: rows by wagon layout, columns by place', () => {
     const r = one(
       result({
-        free: 40,
-        special: 4,
-        types: { OzN: 4 },
-        places: { korytarz: 12, okno: 20, środek: 8 },
-        layouts: { WITHOUT_COMPARTMENTS: 12, WITH_COMPARTMENTS: 26, MIXED: 2 },
+        free: 19,
+        grid: {
+          'WITHOUT_COMPARTMENTS|korytarz': 13,
+          'WITHOUT_COMPARTMENTS|okno': 2,
+          'WITH_COMPARTMENTS|środek': 3,
+          'WITH_COMPARTMENTS|korytarz': 1,
+        },
       }),
     );
-    expect(tooltipText(r, 1, time)).toBe(
-      [
-        'Zwykłe: przy oknie 20, od korytarza 12, w środku 8',
-        'Zwykłe: w wagonach przedziałowych 26, bezprzedziałowych 12, mieszanych 2',
-        'OzN: 4',
-        '',
-        'Dane z 19:08:59',
-      ].join('\n'),
-    );
+    expect(model(r).legs[0]).toMatchObject({
+      title: '',
+      free: 19,
+      columns: ['okno', 'środek', 'korytarz'],
+      rows: [
+        { label: 'w przedziale', cells: [0, 3, 1] },
+        { label: 'bez przedziału', cells: [2, 0, 13] },
+      ],
+    });
   });
 
-  test('only the parts that exist: no "0", no empty line', () => {
-    const r = one(result({ free: 9, places: { okno: 9 }, layouts: { WITHOUT_COMPARTMENTS: 9 } }));
-    expect(tooltipText(r, 1, time)).toBe(
-      'Zwykłe: przy oknie 9\nZwykłe: w wagonach bezprzedziałowych 9\n\nDane z 19:08:59',
-    );
+  test('a mixed wagon, an unknown wagon and seats without a place have their own row or column', () => {
+    const r = one(result({ free: 9, grid: { 'MIXED|': 6, '|okno': 3 } }));
+    expect(model(r).legs[0]).toMatchObject({
+      columns: ['okno', 'bez opisu'],
+      rows: [
+        { label: 'wagon mieszany', cells: [0, 6] },
+        { label: 'inny wagon', cells: [3, 0] },
+      ],
+    });
   });
 
-  test('seats without a place in their label: the tooltip says how many, so the numbers add up to the badge', () => {
-    // IC 3816, wagon 13 has 6 free seats and no place in any label (wagon-ic3816-13.svg).
-    const r = one(result({ free: 11, places: { okno: 3, korytarz: 2 } }));
-    expect(tooltipText(r, 1, time)).toBe('Zwykłe: przy oknie 3, od korytarza 2, bez opisu miejsca 6\n\nDane z 19:08:59');
+  test('special types: short names, the largest group first, both child types together', () => {
+    const types = {
+      'Miejsce dla opiekuna osoby na wózku': 1,
+      'Miejsce dla OzN – nie na wózku': 5,
+      'Miejsce dla osoby na wózku': 2,
+      'Miejsce dla osoby z rowerem': 8,
+      'Miejsce dla os. z dzieckiem do lat 6': 4,
+      'Przedział dla osoby z dzieckiem do lat 6': 3,
+      'Inny nowy typ': 1,
+    };
+    expect(model(one(result({ special: 24, types }))).legs[0]!.types).toEqual([
+      'rower 8',
+      'dziecko do 6 lat 7',
+      'OzN 5',
+      'wózek 2',
+      'opiekun 1',
+      'Inny nowy typ 1',
+    ]);
   });
 
-  test('a cache entry of IC3 1.0 has no places and no layouts: the tooltip works as before', () => {
-    const old = { 1: { free: 3, special: 0, types: {} }, 2: { free: 0, special: 0, types: {} }, time: 0 };
-    expect(tooltipText({ legs: [old], total: old }, 1, time)).toBe('Dane z 19:08:59');
+  test('a cache entry of IC3 1.0 has no grid: no table', () => {
+    expect(model(one(result({ free: 3 }))).legs[0]).toMatchObject({ free: 3, columns: [], rows: [] });
   });
 
-  test('connection with changes: the breakdown of each leg is indented under its header', () => {
-    const a = result({ free: 5, places: { okno: 5 }, layouts: { WITH_COMPARTMENTS: 5 } }, {}, 100);
-    const b = result({ free: 2, special: 1, types: { OzN: 1 }, places: { korytarz: 2 } }, {}, 100);
-    expect(tooltipText({ legs: [a, b], total: a }, 1, time)).toBe(
-      [
-        'Odcinek 1: 5 zwykłych, 0 specjalnych',
-        '   Zwykłe: przy oknie 5',
-        '   Zwykłe: w wagonach przedziałowych 5',
-        'Odcinek 2: 2 zwykłe, 1 specjalne',
-        '   Zwykłe: od korytarza 2',
-        '   OzN: 1',
-        '',
-        'Dane z 19:08:59',
-      ].join('\n'),
-    );
-  });
-
-  test('connection with changes: a block for each leg, oldest time', () => {
-    const a = result({ free: 4, special: 6, types: { OzN: 6 } }, {}, 200);
-    const b = result({ free: 0, special: 0 }, {}, 100);
+  test('connection with changes: each leg has its train in the title, the time is the oldest', () => {
+    const a = result({ free: 4 }, {}, 200);
+    const b = result({}, {}, 100);
     const seen: number[] = [];
-    const text = tooltipText({ legs: [a, b], total: a }, 1, (t) => (seen.push(t), 'T'));
-    expect(text).toBe('Odcinek 1: 4 zwykłe, 6 specjalnych\n   OzN: 6\nOdcinek 2: 0 zwykłych, 0 specjalnych\n\nDane z T');
+    const m = tooltipModel({ legs: [a, b], total: a }, 1, ['IC 38106', 'IC 75108'], (t) => (seen.push(t), 'T'));
+    expect(m.legs.map((l) => l.title)).toEqual(['Odcinek 1 · IC 38106', 'Odcinek 2 · IC 75108']);
+    expect(m.time).toBe('Dane z T');
     expect(seen).toEqual([100]);
   });
 });

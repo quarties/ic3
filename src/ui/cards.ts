@@ -146,7 +146,7 @@ export function createCardController(deps: CardControllerDeps) {
       const result = await seats.connection(conn, wanted).finally(() => busy.delete(card));
       notReady.delete(card);
       if (!current()) return;
-      badges.forEach(([cls, b]) => showResult(b, result, cls));
+      badges.forEach(([cls, b]) => showResult(b, result, cls, conn.pociagi.map((t) => `${t.kategoriaPociagu} ${t.nrPociagu}`)));
     } catch (e) {
       if (!current()) return;
       if (e instanceof CancelledError) {

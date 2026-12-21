@@ -52,8 +52,7 @@ test('TLK 53171 (night train, arrival next day): wagonyNiedostepne lists all wag
     special: 6,
     types: { 'Miejsce dla osoby z rowerem': 6 },
     // Wagon 14 has the schema "2221,2033,WITHOUT_COMPARTMENTS".
-    places: { okno: 13, korytarz: 21 },
-    layouts: { WITHOUT_COMPARTMENTS: 34 },
+    grid: { 'WITHOUT_COMPARTMENTS|okno': 13, 'WITHOUT_COMPARTMENTS|korytarz': 21 },
   });
 });
 

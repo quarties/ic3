@@ -69,7 +69,7 @@ test('shows the counts under each class price', async () => {
     ['ok', '36 wolnych'],
     ['special', 'tylko specjalne: 7'],
   ]);
-  expect(badges()[0]!.dataset.tip).toStartWith('Dane z ');
+  expect(badges()[0]!.dataset.tip).toContain('"time":"Dane z ');
 });
 
 test('a second scan of the same card does not ask again', async () => {
@@ -352,7 +352,7 @@ describe('wait for the request limit', () => {
     const { controller, badges } = setup(async () => ({ legs: [leg], total: leg }));
     await controller.processAll();
     controller.setWaiting(true);
-    expect(badges()[0]!.dataset.tip).toStartWith('Dane z ');
+    expect(badges()[0]!.dataset.tip).toContain('"time":"Dane z ');
   });
 });
 

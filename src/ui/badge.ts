@@ -1,5 +1,5 @@
 import type { ConnectionResult, SeatClass } from '../types';
-import { badgeText, tooltipText } from './format';
+import { badgeText, tooltipModel } from './format';
 import type { Tooltip } from './tooltip';
 
 /** The seat badge under the price in one class cell. Create it on first use. */
@@ -57,9 +57,9 @@ export const showNoSeatMap = (badge: HTMLElement) =>
     ['ic3-main', 'brak mapy miejsc'],
   ]);
 
-export function showResult(badge: HTMLElement, result: ConnectionResult, cls: SeatClass) {
+export function showResult(badge: HTMLElement, result: ConnectionResult, cls: SeatClass, trains: string[] = []) {
   const { state, main, sub } = badgeText(result, cls);
   const lines: Line[] = [['ic3-main', main]];
   if (sub) lines.push(['ic3-sub', sub]);
-  setState(badge, state, tooltipText(result, cls), lines);
+  setState(badge, state, JSON.stringify(tooltipModel(result, cls, trains)), lines);
 }
