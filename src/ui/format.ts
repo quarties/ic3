@@ -65,7 +65,11 @@ const parts = (record: Record<string, number> | undefined, words: [string, strin
 
 /** The normal seats of one class by place and by wagon layout. Empty when the data has neither. */
 function breakdownLines(c: ClassCount): string[] {
-  const places = parts(c.places, PLACE_WORDS);
+  // Some seats have no place in their label (IC 3816, wagon 13). Count them, or the places add up
+  // to less than the badge. Without `places` (a cache entry of IC3 1.0) there is nothing to compare.
+  const placed = PLACE_WORDS.reduce((sum, [key]) => sum + (c.places?.[key] ?? 0), 0);
+  const noPlace = c.places ? c.free - placed : 0;
+  const places = [parts(c.places, PLACE_WORDS), noPlace > 0 ? `bez opisu miejsca ${noPlace}` : ''].filter(Boolean).join(', ');
   const layouts = parts(c.layouts, LAYOUT_WORDS);
   return [places && `Zwykłe: ${places}`, layouts && `Zwykłe: w wagonach ${layouts}`].filter(Boolean);
 }

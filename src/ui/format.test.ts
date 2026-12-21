@@ -56,13 +56,13 @@ describe('tooltipText', () => {
         free: 40,
         special: 4,
         types: { OzN: 4 },
-        places: { korytarz: 12, okno: 20, środek: 6 },
+        places: { korytarz: 12, okno: 20, środek: 8 },
         layouts: { WITHOUT_COMPARTMENTS: 12, WITH_COMPARTMENTS: 26, MIXED: 2 },
       }),
     );
     expect(tooltipText(r, 1, time)).toBe(
       [
-        'Zwykłe: przy oknie 20, od korytarza 12, w środku 6',
+        'Zwykłe: przy oknie 20, od korytarza 12, w środku 8',
         'Zwykłe: w wagonach przedziałowych 26, bezprzedziałowych 12, mieszanych 2',
         'OzN: 4',
         '',
@@ -76,6 +76,12 @@ describe('tooltipText', () => {
     expect(tooltipText(r, 1, time)).toBe(
       'Zwykłe: przy oknie 9\nZwykłe: w wagonach bezprzedziałowych 9\n\nDane z 19:08:59',
     );
+  });
+
+  test('seats without a place in their label: the tooltip says how many, so the numbers add up to the badge', () => {
+    // IC 3816, wagon 13 has 6 free seats and no place in any label (wagon-ic3816-13.svg).
+    const r = one(result({ free: 11, places: { okno: 3, korytarz: 2 } }));
+    expect(tooltipText(r, 1, time)).toBe('Zwykłe: przy oknie 3, od korytarza 2, bez opisu miejsca 6\n\nDane z 19:08:59');
   });
 
   test('a cache entry of IC3 1.0 has no places and no layouts: the tooltip works as before', () => {
