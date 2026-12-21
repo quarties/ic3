@@ -17,7 +17,7 @@ These keep the project legal and keep the API open. A change that breaks one of 
 - The price endpoint (`sprawdzCenyLite`) returns a price also when only special seats are left. Seat availability comes only from the wagon SVGs.
 - Special seats: a free seat whose `aria-label` attribute matches `SPECIAL_SEAT` in `src/seats.ts`. Other attributes, e.g. "Strefa Ciszy*", are normal seats.
 - The composition URL has arrival time before departure time, the wagon URL the other way round. `src/api.test.ts` pins both.
-- A connection card matches a search result by date (URL `dwyj`) + times + train numbers (`src/connections.ts`). Without the date, the same train on another day shows wrong data.
+- A connection card matches a search result by date + times + train numbers (`src/connections.ts`). The date comes from the URL: `dwyj` for the outbound list, `backdwyj` for the return list of a round trip (`datesFor` in `src/ui/cards.ts`). Without the right date, the same train on another day shows wrong data.
 - The version lives only in `package.json`. `static/manifest.json` has none, the build adds it. Stores accept only `X.Y.Z`.
 
 API facts, endpoints and error responses: [docs/api.md](docs/api.md). Read it before you touch `src/api.ts`, `src/gate.ts` or the request flow.
