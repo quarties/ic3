@@ -4,7 +4,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 
 ## [Unreleased]
 
-## [1.1.0] - 2026-12-17
+## [1.1.0] - 2026-12-21
 
 ### Dodane
 
@@ -13,6 +13,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 ### Naprawione
 
 - Bilet w obie strony: lista „Połączenie z powrotem” nie pokazywała miejsc. IC3 szukał połączeń powrotu z datą wylotu (`dwyj`) zamiast z datą powrotu (`backdwyj`).
+- Podpowiedź połączenia z przesiadką: linie pod nagłówkiem „Odcinek N” mają wcięcie. Wcześniej przeglądarka je usuwała.
 
 ### Projekt
 
